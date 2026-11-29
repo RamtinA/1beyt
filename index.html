@@ -27,7 +27,9 @@
         if (localStorage.getItem("introSeen")) document.documentElement.classList.add("quick");
       } catch (e) {}
     </script>
-    <script src="./index.js" defer></script>
+    <!-- Bump ?v= whenever index.js changes: the CDN caches it for 4 hours, and a
+         stale copy next to a new index.html breaks the page -->
+    <script src="./index.js?v=2" defer></script>
 
     <style>
       /* Dastkhat by Dastyar — SIL OFL 1.1, see assets/fonts/OFL.txt.
