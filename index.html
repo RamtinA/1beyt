@@ -1,39 +1,101 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>یک بیت</title>
+    <meta name="description" content="هر بار یک بیت شعر از شاعران پارسی‌گو، به کمک گنجور." />
+    <meta name="theme-color" content="#20cfbe" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://1beyt.com/" />
+    <meta property="og:title" content="یک بیت" />
+    <meta property="og:description" content="هر بار یک بیت شعر از شاعران پارسی‌گو، به کمک گنجور." />
+    <meta property="og:image" content="https://1beyt.com/assets/img/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="یک بیت — هر بار، یک بیت شعر پارسی" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="preconnect" href="//fdn.fontcdn.ir" />
-    <link rel="preconnect" href="//v1.fontapi.ir" />
-    <link href="https://v1.fontapi.ir/css/Estedad" rel="stylesheet" />
+    <link rel="icon" href="./assets/img/favicon.ico" sizes="any" />
+    <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./assets/fonts/Dastkhat.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/DastkhatBar-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://c.ganjoor.net" />
+    <script>
+      // Returning visitors get a shorter intro (runs before first paint)
+      try {
+        if (localStorage.getItem("introSeen")) document.documentElement.classList.add("quick");
+      } catch (e) {}
+    </script>
+    <script src="./index.js" defer></script>
 
-    <link rel="icon" type="image/x-icon" href="./assets/img/favicon.ico" />
     <style>
+      /* Dastkhat by Dastyar — SIL OFL 1.1, see assets/fonts/OFL.txt.
+         Subset to Persian/Arabic + basic Latin; Dastkhat keeps weights 400–900,
+         Dastkhat Bar is a static 400 (only the verses use it). */
+      @font-face {
+        font-family: "Dastkhat";
+        src: url("./assets/fonts/Dastkhat.woff2") format("woff2");
+        font-weight: 400 900;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Dastkhat Bar";
+        src: url("./assets/fonts/DastkhatBar-Regular.woff2") format("woff2");
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      :root {
+        --teal-light: #20cfbe;
+        --teal: #009c8d;
+        --teal-dark: #007065;
+        --ink: #003530;
+        --ink-visited: #0e1111;
+        --logo: #008174;
+        --logo-hover: #005048;
+        --select-bg: #14bbab;
+        --select-bg-hover: #13aa9b;
+        --select-border: #57d6c9;
+        --select-text: #143a36;
+        --heart: #660000; /* ~3.9:1 on the footer, same as --ink; brighter reds score lower */
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        /* Intro timing scales: --k for delays, --kd for durations */
+        --k: 1;
+        --kd: 1;
+      }
+
+      :root.quick {
+        --k: 0.25;
+        --kd: 0.5;
+      }
+
+      /* Fluid type: 12px on a 320px phone up to 16px from 640px wide.
+         rem here is the browser's default size, so user font settings still apply. */
+      html {
+        font-size: clamp(0.75rem, 0.5rem + 1.25vw, 1rem);
+      }
+
       body {
         margin: 0;
-        background-image: linear-gradient(to bottom, #20cfbe, #009c8d);
-
-        font-family: "Estedad", sans-serif;
+        background-image: linear-gradient(to bottom, var(--teal-light), var(--teal));
+        font-family: "Dastkhat", sans-serif;
+        text-align: center;
       }
 
       ::selection {
         background-color: white;
-        color: #009c8d;
-        text-shadow: 0px 0px 0px white;
+        color: var(--teal);
+        text-shadow: none;
       }
 
-      html {
-        font-size: 16px;
+      a {
+        text-decoration: none;
+        color: var(--ink);
       }
 
-      .App {
-        text-align: center;
-        margin: 0 auto;
-        padding: 0;
-        direction: rtl;
+      a:visited {
+        color: var(--ink-visited);
       }
 
       .wrapper {
@@ -41,25 +103,193 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        overflow-x: clip; /* verses slide in from ±100px; never cause sideways scroll */
+      }
+
+      header,
+      .verse,
+      footer {
+        position: relative;
+        z-index: 1;
+      }
+
+      header {
+        padding-top: 1rem;
+        user-select: none;
+        -webkit-user-select: none;
+        animation:
+          fade-in calc(1s * var(--kd)) calc(0.5s * var(--k)) both,
+          rise calc(2s * var(--kd)) calc(2.5s * var(--k)) var(--ease-out) both;
+      }
+
+      footer {
+        color: var(--ink);
+        animation: fade-in calc(1s * var(--kd)) calc(7.5s * var(--k)) both;
+      }
+
+      .heart-symbol {
+        color: var(--heart);
+      }
+
+      /* Logo: a shrink-to-fit "1fr auto 1fr" grid. With no fixed width both
+         1fr columns size to the wider side word, so "یک بیت" sits exactly on
+         the page's centre line (the same line the dropdown is centred on).
+         The side words always take their space and only fade/slide in. */
+      h1 {
+        margin: 0;
+        font-size: 2.5rem;
+        font-weight: 900;
+      }
+
+      #logo {
+        display: inline-grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        column-gap: 0.3em;
+        max-width: 100%;
+        padding: 0.1em 0;
+        border: 0;
+        border-radius: 0.5rem;
+        background: none;
+        cursor: pointer;
+        overflow: hidden;
+        font: inherit;
+        color: var(--logo);
+        text-shadow: 1px 1px 1px #84ebe0;
+      }
+
+      #logo:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+      }
+
+      .logo-before {
+        justify-self: end;
+      }
+
+      .logo-after {
+        justify-self: start;
+        transition-delay: 70ms;
+      }
+
+      .logo-before,
+      .logo-after {
+        opacity: 0;
+        transform: translateY(80%);
+        transition-property: opacity, transform;
+        transition-duration: 0.35s, 0.55s;
+        transition-timing-function: ease, var(--ease-out);
+      }
+
+      .logo-text {
+        transition: color 0.3s ease, text-shadow 0.3s ease;
+      }
+
+      #logo:is(:hover, :focus-visible, .hint) :is(.logo-before, .logo-after) {
+        opacity: 1;
+        transform: none;
+      }
+
+      #logo:is(:hover, :focus-visible) .logo-text {
+        color: var(--logo-hover);
+        text-shadow: 1px 1px 1px #bef1ec;
+      }
+
+      /* Shown only when a new verse takes more than a moment to arrive */
+      #logo.is-loading .logo-text {
+        animation: pulse 1.1s ease-in-out infinite;
+      }
+
+      /* Poet selector: appears once the intro (header + first verse) has played */
+      .select-wrapper {
+        margin-top: 0.5rem;
+        animation: drop-in calc(0.7s * var(--kd)) calc(6.5s * var(--k)) var(--ease-out) both;
+      }
+
+      /* Own arrow + equal padding on both sides, so the text is centred in the box
+         (the native RTL arrow sits on the left and pushes the text right) */
+      select {
+        appearance: none;
+        -webkit-appearance: none;
+        border: 1px solid var(--select-border);
+        border-radius: 10px;
+        padding: 10px 2.4em;
+        background: var(--select-bg)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23143a36' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          no-repeat left 0.9em center / 0.75em;
+        text-align: center;
+        text-align-last: center;
+        font: inherit;
+        color: var(--select-text);
+        cursor: pointer;
+        transition: background-color 0.4s;
+      }
+
+      select::selection {
+        color: #fff;
+        background: var(--select-bg);
+      }
+
+      select:hover,
+      select:focus {
+        background-color: var(--select-bg-hover);
+      }
+
+      select:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+      }
+
+      /* Verse (markup injected by the Ganjoor script) */
+      /* --d (set from JS) delays the verse reveal; it lives on .verse so the
+         share button next to #ganjoor-block follows the same timing */
+      .verse {
+        --d: 0s;
+      }
+
+      #ganjoor-block {
+        transition: opacity 0.4s;
+      }
+
+      #ganjoor-block.is-hidden {
+        opacity: 0;
+      }
+
+      #ganjoor-block:not(.is-hidden) .ganjoor-m1 {
+        animation: from-right 1s var(--d) ease-out both;
+      }
+
+      #ganjoor-block:not(.is-hidden) .ganjoor-m2 {
+        animation: from-left 1s var(--d) ease-out both;
+      }
+
+      #ganjoor-block:not(.is-hidden) .ganjoor-poet {
+        animation: fade-in 0.5s calc(var(--d) + 1.5s) both;
       }
 
       .ganjoor-poem-block,
       .ganjoor-block {
         margin: 0 auto;
         display: flex;
-        align-items: space-around;
         flex-direction: column;
-        width: 48vw;
-        overflow: hidden;
+        width: min(90vw, max(48vw, 30rem));
+      }
+
+      .ganjoor-m1,
+      .ganjoor-m2,
+      .ganjoor-error {
+        margin: 1rem;
+        font-size: 2rem;
+        color: white;
+        font-weight: 400;
+        text-shadow: 1px 0 3px var(--teal-dark);
+        max-width: 100%;
+        text-wrap: balance; /* long lines wrap into even halves instead of being cut off */
       }
 
       .ganjoor-m1,
       .ganjoor-m2 {
-        margin: 1rem;
-        font-size: 2rem;
-        color: white;
-        font-weight: bold;
-        text-shadow: 1px 0px 3px#007065;
+        font-family: "Dastkhat Bar", "Dastkhat", sans-serif;
       }
 
       .ganjoor-m1 {
@@ -74,62 +304,71 @@
         display: none;
       }
 
-      .ganjoor-poet > a {
-        margin: 0 1rem;
-        padding: 0;
-        font-weight: bold;
-        font-size: 1rem;
-        color: #003530;
-      }
-
       .ganjoor-poet {
         display: inline-block;
         width: 100%;
         text-align: left;
       }
 
-      header {
-        padding-top: 1rem;
-        user-select: none;
+      .ganjoor-poet > a {
+        margin: 0 1rem;
+        font-weight: bold;
+        font-size: 1rem;
+        color: var(--ink);
       }
 
-      footer {
-        position: relative;
-        z-index: 1;
-        color: #003530;
+      /* Share / copy button: hides with the verse and drops in just after the
+         poet name on every reveal (first load, next, previous, poet change) */
+      .verse-actions {
+        transition: opacity 0.4s;
       }
 
-      .heart-symbol {
-        color: rgb(102, 0, 0);
+      #ganjoor-block.is-hidden + .verse-actions {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.4s, visibility 0s 0.4s;
       }
 
-      a,
-      a:link,
-      a:visited,
-      a:hover,
-      a:active {
-        text-decoration: none;
-        color: #003530;
+      #ganjoor-block:not(.is-hidden) + .verse-actions .share-btn {
+        animation: drop-in 0.6s calc(var(--d) + 1.8s) var(--ease-out) both;
       }
 
-      a:visited {
-        color: #0e1111;
+      .share-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+        margin-top: 0.75rem;
+        padding: 0.35em 0.9em;
+        border: 1px solid var(--select-border);
+        border-radius: 999px;
+        background: transparent;
+        font: inherit;
+        font-size: 0.95rem;
+        color: var(--ink);
+        cursor: pointer;
+        transition: background-color 0.3s;
       }
 
+      .share-btn:hover {
+        background-color: rgb(255 255 255 / 0.15);
+      }
+
+      .share-btn:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+      }
+
+      /* Decorative sidebars (one image, rotated for the right side) */
       .sidebar {
         position: absolute;
-        display: inline-block;
         width: 25%;
+        animation: fade-in calc(1s * var(--kd)) calc(1.5s * var(--k)) both;
       }
 
       .sidebar img {
         max-height: 100dvh;
         user-select: none;
         -webkit-user-select: none;
-        -khtml-user-select: none;
-        -moz-user-select: none;
-        -o-user-select: none;
-        user-select: none;
         pointer-events: none;
       }
 
@@ -145,76 +384,30 @@
         text-align: right;
       }
 
-      #logo {
-        padding: 0.1rem 1rem;
-        border-radius: 0.5rem;
-        color: #008174;
-        font-weight: 900;
-        font-size: 2.5rem;
-        text-shadow: 1px 1px 1px #84ebe0;
-        transition: all ease-in-out 0.2s;
+      .sidebar-right img {
+        transform: rotate(180deg);
       }
 
-      .logo-text:hover {
-        color: #005048;
-        text-shadow: 1px 1px 1px #bef1ec;
+      @keyframes fade-in {
+        from { opacity: 0; }
       }
-
-      .logo-before,
-      .logo-after,
-      .logo-text {
-        position: absolute;
-        transition: all ease-in-out 0.4s;
+      @keyframes rise {
+        from { transform: translateY(300px); }
       }
-
-      .logo-before {
-        top: 3.9rem;
-        right: 0;
+      @keyframes from-right {
+        from { opacity: 0; transform: translateX(100px); }
       }
-
-      .logo-text {
-        transition: all linear 0.18s;
-        right: 2%;
-        top: 50%;
-        transform: translate(-50%, -50%);
+      @keyframes from-left {
+        from { opacity: 0; transform: translateX(-100px); }
       }
-
-      .logo-text-hover {
-        right: 8%;
+      @keyframes drop-in {
+        from { opacity: 0; visibility: hidden; transform: translateY(-0.75rem); }
       }
-
-      .logo-after {
-        top: 3.9rem;
-        left: 0;
-      }
-
-      .logo-hover {
-        top: 0;
-      }
-
-      h1 {
-        position: relative;
-        display: inline-box;
-        width: 25.5rem;
-        margin: 0 auto;
-        overflow: hidden;
-      }
-
-      #select-wrapper {
-        min-width: 200px;
-        margin-top: 30px;
-      }
-
-      .select-wrapper {
-        position: relative;
-        font-family: "Estedad", sans-serif;
+      @keyframes pulse {
+        50% { opacity: 0.4; }
       }
 
       @media only screen and (max-width: 650px) {
-        html {
-          font-size: 12px;
-        }
-
         .sidebar img {
           display: none;
         }
@@ -249,100 +442,88 @@
         }
 
         footer {
-          font-size: 1.3rem;
-          padding: 0rem 2rem;
-        }
-
-        header,
-        main,
-        footer {
-          z-index: 1;
+          font-size: 1rem;
+          padding: 0 2rem;
         }
       }
 
-      select {
-        border: 1px solid #57d6c9;
-        background: #14bbab;
-        padding: 10px;
-        transition: 0.4s;
-        border-radius: 10px;
-        font-family: "Estedad", sans-serif;
-        color: #143a36;
-      }
-      select::selection{
-        color: #fff;
-        background: #14bbab;
-
-      }
-      select:hover,
-      select:focus {
-        background: #13aa9b;
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 1ms !important;
+          animation-delay: 0s !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
       }
     </style>
   </head>
 
   <body>
-    <div class="App">
-      <div class="App__inner">
-        <div class="wrapper">
-          <header>
-            <h1>
-              <a id="logo" href="#">
-                <span class="logo-before">نمایش</span>
-                <span class="logo-text">یــک بیــت</span>
-                <span class="logo-after">دیگر</span>
-              </a>
-            </h1>
+    <div class="wrapper">
+      <header>
+        <h1>
+          <button id="logo" type="button" aria-label="نمایش یک بیت دیگر">
+            <span class="logo-before">نمایش</span>
+            <span class="logo-text">یــک بیــت</span>
+            <span class="logo-after">دیگر</span>
+          </button>
+        </h1>
 
-            <div class="select-wrapper">
-              <select id="poet_selector">
-                <option value="0">تصادفی</option>
-                <option value="2">حافظ</option>
-                <option value="3">خیام</option>
-                <option value="26">ابوسعید ابوالخیر</option>
-                <option value="22">صائب</option>
-                <option value="28">باباطاهر</option>
-                <option value="5">مولوی</option>
-                <option value="19">اوحدی</option>
-                <option value="20">خواجو</option>
-                <option value="35">شهریار</option>
-                <option value="21">عراقی</option>
-                <option value="32">فروغی بسطامی</option>
-                <option value="40">سلمان ساوجی</option>
-                <option value="29">محتشم کاشانی</option>
-                <option value="34">امیرخسرو دهلوی</option>
-                <option value="31">سیف فرغانی</option>
-                <option value="33">عبید زاکانی</option>
-                <option value="25">هاتف اصفهانی</option>
-                <option value="41">رهی معیری</option>
-              </select>
-            </div>
-          </header>
-          <div class="sidebar sidebar-left">
-            <img alt="" src="./assets/img/bg.svg" draggable="false" />
-          </div>
-          <div id="ganjoor-block"></div>
-
-          <div class="sidebar sidebar-right">
-            <img alt="" src="./assets/img/bg-reverse.svg" draggable="false" />
-          </div>
-          <footer>
-            <p>
-              ساخته شده با <span class="heart-symbol">&#9829;</span> توسط
-              <a href="https://github.com/RamtinA">ramtina</a> قدرت گرفته از
-              وبسایت <a href="https://ganjoor.net/">گنجور</a>
-            </p>
-          </footer>
+        <div class="select-wrapper">
+          <select id="poet_selector" aria-label="انتخاب شاعر">
+            <option value="0">تصادفی</option>
+            <option value="2" data-slug="hafez">حافظ</option>
+            <option value="3" data-slug="khayyam">خیام</option>
+            <option value="26" data-slug="abusaeed">ابوسعید ابوالخیر</option>
+            <option value="22" data-slug="saeb">صائب</option>
+            <option value="28" data-slug="babataher">باباطاهر</option>
+            <option value="5" data-slug="moulavi">مولوی</option>
+            <option value="19" data-slug="ouhadi">اوحدی</option>
+            <option value="20" data-slug="khajoo">خواجو</option>
+            <option value="35" data-slug="shahriar">شهریار</option>
+            <option value="21" data-slug="eraghi">عراقی</option>
+            <option value="32" data-slug="forooghi">فروغی بسطامی</option>
+            <option value="40" data-slug="salman">سلمان ساوجی</option>
+            <option value="29" data-slug="mohtasham">محتشم کاشانی</option>
+            <option value="34" data-slug="khosro">امیرخسرو دهلوی</option>
+            <option value="31" data-slug="seyf">سیف فرغانی</option>
+            <option value="33" data-slug="obeyd">عبید زاکانی</option>
+            <option value="25" data-slug="hatef">هاتف اصفهانی</option>
+            <option value="41" data-slug="rahi">رهی معیری</option>
+          </select>
         </div>
+      </header>
+
+      <div class="sidebar sidebar-left">
+        <img alt="" src="./assets/img/bg.svg" draggable="false" />
       </div>
+
+      <main class="verse">
+        <div id="ganjoor-block" class="is-hidden" aria-live="polite"></div>
+        <div class="verse-actions">
+          <button id="share" class="share-btn" type="button" hidden>
+            <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+              <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+            </svg>
+            <span class="share-label">کپی بیت</span>
+          </button>
+        </div>
+      </main>
+
+      <div class="sidebar sidebar-right">
+        <img alt="" src="./assets/img/bg.svg" draggable="false" />
+      </div>
+
+      <footer>
+        <p>
+          ساخته شده با <span class="heart-symbol">&#9829;</span> توسط
+          <a href="http://www.ramtina.com">ramtina</a> قدرت گرفته از
+          وبسایت <a href="https://ganjoor.net/">گنجور</a>
+        </p>
+      </footer>
     </div>
-    <script
-      id="ganjoor-script"
-      type="text/javascript"
-      language="JavaScript"
-      src="https://c.ganjoor.net/beyt.php?block=ganjoor-block"
-    ></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
-    <script src="./index.js"></script>
   </body>
 </html>
